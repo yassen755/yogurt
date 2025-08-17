@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الزبادي – حساب السعرات والماكروز</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', sans-serif; background:#f0f2f5; color:#333; margin:0;padding:0;
+           display:flex; justify-content:center; align-items:flex-start; min-height:100vh; }
+    .container { background:#fff; padding:30px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.1);
+                 max-width:550px; width:90%; margin-top:50px; text-align:center; direction:rtl; }
+    h1 { color:#4CAF50; font-size:2.2em; margin-bottom:25px; display:flex; align-items:center;
+         justify-content:center; gap:10px; }
+    .section { background:#f9f9f9; border-radius:10px; padding:20px; margin-bottom:20px; border:1px solid #eee; }
+    .section-title { font-size:1.3em; color:#555; margin-bottom:15px; font-weight:700; }
+    .options-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:10px; margin-bottom:20px; }
+    .option-button { background:#e0e0e0; border:none; padding:12px 15px; border-radius:8px; cursor:pointer;
+                     font-size:1em; color:#555; transition:background-color .3s,transform .2s; }
+    .option-button:hover { background:#d0d0d0; }
+    .option-button.active { background:#4CAF50; color:#fff; box-shadow:0 2px 8px rgba(76,175,80,0.4);
+                            transform:translateY(-2px); }
+    .input-group { margin-bottom:20px; text-align:right; }
+    .input-group label { display:block; margin-bottom:8px; font-size:1.1em; color:#555; }
+    .input-group input[type="number"] { width:calc(100% - 20px); padding:12px 10px;
+                                         border:1px solid #ccc; border-radius:8px; font-size:1.1em;
+                                         text-align:right; -moz-appearance:textfield; }
+    .input-group input::-webkit-outer-spin-button,
+    .input-group input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+    .results-section { display:flex; flex-direction:column; gap:15px; }
+    .result-box { background:#e8f5e9; padding:15px; border-radius:10px; text-align:center;
+                  box-shadow:0 1px 5px rgba(0,0,0,0.05); }
+    .result-box .label { font-size:1em; color:#666; margin-bottom:8px; font-weight:700; }
+    .result-box .value { font-size:1.8em; font-weight:700; color:#388E3C; }
+    .result-box .unit { font-size:0.9em; color:#777; }
+    .macros-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; }
+    .macro-item { background:#dcedc8; padding:10px; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.03); }
+    .macro-item .label { font-size:0.8em; color:#555; margin-bottom:3px; }
+    .macro-item .value { font-size:1.2em; font-weight:700; color:#4CAF50; }
+    .disclaimer { font-size:0.85em; color:#888; margin-top:30px; padding-top:15px; border-top:1px dashed #eee; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><span>🥛</span> الزبادي</h1>
+
+    <div class="section">
+      <div class="section-title">النوع</div>
+      <div class="options-grid" id="typeOptions">
+        <button class="option-button active" data-type="regular_full">عادي – كامل الدسم</button>
+        <button class="option-button" data-type="regular_nonfat">عادي – خالي الدسم</button>
+        <button class="option-button" data-type="greek_full">يوناني – كامل الدسم</button>
+        <button class="option-button" data-type="greek_nonfat">يوناني – خالي الدسم</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">الوحدة</div>
+      <div class="options-grid" id="unitOptions">
+        <button class="option-button active" data-unit="gram">جرام</button>
+        <button class="option-button" data-unit="cup">كوب (~245 جم)</button>
+        <button class="option-button" data-unit="pack">عبوة (~150 جم)</button>
+        <button class="option-button" data-unit="tbsp">ملعقة كبيرة (~15 جم)</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">أدخل الكمية</div>
+      <div class="input-group">
+        <label id="quantityLabel">أدخل الكمية (بالجرام):</label>
+        <input type="number" id="quantityInput" value="100" min="0">
+      </div>
+    </div>
+
+    <div class="section results-section">
+      <div class="section-title">القيم الغذائية</div>
+      <div class="result-box">
+        <div class="label">السعرات الحرارية</div>
+        <div class="value" id="caloriesValue">0</div>
+        <div class="unit">سعرة</div>
+      </div>
+      <div class="result-box">
+        <div class="label">الماكروز</div>
+        <div class="macros-grid">
+          <div class="macro-item"><div class="label">البروتين</div><div class="value" id="proteinValue">0</div><div class="unit">جم</div></div>
+          <div class="macro-item"><div class="label">الكربوهيدرات</div><div class="value" id="carbsValue">0</div><div class="unit">جم</div></div>
+          <div class="macro-item"><div class="label">الدهون</div><div class="value" id="fatValue">0</div><div class="unit">جم</div></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="disclaimer">* القيم مأخوذة من USDA لكل 100 جم.</p>
+  </div>
+
+  <script>
+    const data = {
+      regular_full: { calories:61, protein:3.5, carbs:4.7, fat:3.3 },
+      regular_nonfat: { calories:39, protein:3.5, carbs:5.2, fat:0.4 },
+      greek_full: { calories:120, protein:5.5, carbs:3.6, fat:9.5 },
+      greek_nonfat: { calories:59, protein:10.3, carbs:3.6, fat:0.4 }
+    };
+    const unitConv = { gram:1, cup:245, pack:150, tbsp:15 };
+
+    let currentType = 'regular_full';
+    let currentUnit = 'gram';
+
+    const unitButtons = document.querySelectorAll('#unitOptions .option-button');
+    const typeButtons = document.querySelectorAll('#typeOptions .option-button');
+    const qtyInput = document.getElementById('quantityInput');
+    const qtyLabel = document.getElementById('quantityLabel');
+    const calV = document.getElementById('caloriesValue');
+    const protV = document.getElementById('proteinValue');
+    const carbsV = document.getElementById('carbsValue');
+    const fatV = document.getElementById('fatValue');
+
+    function updateQtyLabel(){
+      if(currentUnit==='gram') qtyLabel.textContent = 'أدخل الكمية (بالجرام):';
+      else if(currentUnit==='cup') qtyLabel.textContent = 'أدخل الكمية (بالكوب ≈245 جم):';
+      else if(currentUnit==='pack') qtyLabel.textContent = 'أدخل الكمية (بالعبوات):';
+      else if(currentUnit==='tbsp') qtyLabel.textContent = 'أدخل الكمية (بالملاعق الكبيرة):';
+    }
+
+    function updateValues(){
+      const q = parseFloat(qtyInput.value);
+      if(isNaN(q)||q<=0){
+        calV.textContent = protV.textContent = carbsV.textContent = fatV.textContent = '0';
+        return;
+      }
+      const grams = q * unitConv[currentUnit];
+      const nut = data[currentType];
+      calV.textContent = ((nut.calories/100)*grams).toFixed(1);
+      protV.textContent = ((nut.protein/100)*grams).toFixed(1);
+      carbsV.textContent = ((nut.carbs/100)*grams).toFixed(1);
+      fatV.textContent = ((nut.fat/100)*grams).toFixed(1);
+    }
+
+    unitButtons.forEach(btn=>btn.addEventListener('click',()=>{
+      unitButtons.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentUnit = btn.dataset.unit;
+      updateQtyLabel();
+      updateValues();
+    }));
+
+    typeButtons.forEach(btn=>btn.addEventListener('click',()=>{
+      typeButtons.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentType = btn.dataset.type;
+      updateValues();
+    }));
+
+    qtyInput.addEventListener('input', updateValues);
+
+    document.addEventListener('DOMContentLoaded',()=>{
+      updateQtyLabel();
+      updateValues();
+    });
+  </script>
+</body>
+</html>
